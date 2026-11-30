@@ -36,7 +36,8 @@ export default function CategoryForm({
   const [name, setName] = useState(category?.name || "");
   const [slug, setSlug] = useState(category?.slug || "");
   // naye category mein slug naam ke saath badalta hai, jab tak admin khud na chhede
-const [slugTouched, setSlugTouched] = useState(Boolean(category));  const [description, setDescription] = useState(category?.description || "");
+const [slugTouched, setSlugTouched] = useState(Boolean(category)); 
+ const [description, setDescription] = useState(category?.description || "");
   const [isActive, setIsActive] = useState(category?.isActive ?? true);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState(
@@ -130,12 +131,12 @@ const [slugTouched, setSlugTouched] = useState(Boolean(category));  const [descr
 
       <div className="space-y-1">
         <label className="text-sm font-medium">Image</label>
-        <label className="flex h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[color:var(--c-20201d)]/20 bg-[color:var(--c-white)] text-center text-sm text-[color:var(--c-20201d)]/60 hover:border-[color:var(--c-a8552a)]">
+        <label className="flex aspect-[16/9] max-h-72 w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[color:var(--c-20201d)]/20 bg-[color:var(--c-white)] text-center text-sm text-[color:var(--c-20201d)]/60 hover:border-[color:var(--c-a8552a)]">
           {preview ? (
             <img
               src={preview}
               alt="preview"
-              className="h-full w-full object-cover"
+              className="h-full w-full bg-black/5 object-contain"
             />
           ) : (
             <>
@@ -151,7 +152,6 @@ const [slugTouched, setSlugTouched] = useState(Boolean(category));  const [descr
           />
         </label>
       </div>
-
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

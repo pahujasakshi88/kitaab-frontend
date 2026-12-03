@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import {
   useCart,
   useUpdateCartItem,
@@ -20,8 +21,7 @@ export default function CartPage() {
   const count: number = data?.count || 0;
 const deliveryFee = deliveryFeeFor(total);
 const grandTotal = total + deliveryFee;
-  const img = (i?: string) =>
-    i ? (i.startsWith("http") ? i : `${API}${i}`) : null;
+  const img = (i?: string) => imageUrl(i, 200);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -71,7 +71,7 @@ const grandTotal = total + deliveryFee;
                   <Link href={`/dashboard/books/${b._id}`} className="shrink-0">
                     <div className="h-24 w-[72px] overflow-hidden rounded-lg bg-[color:var(--c-f3eadc)]">
                       {src && (
-                        <img
+                        <SmartImg
                           src={src}
                           alt={b.title}
                           className="h-full w-full object-cover"

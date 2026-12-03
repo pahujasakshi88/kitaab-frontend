@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Pencil, Trash2, Plus } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import {
   useAdminCategories,
   useDeleteCategory,
@@ -68,8 +69,8 @@ export default function AdminCategoriesPage() {
                 >
                   <td className="px-4 py-3">
                     {c.image ? (
-                      <img
-                        src={`${c.image.startsWith("http") ? "" : API}${c.image}`}
+                      <SmartImg
+                        src={imageUrl(c.image, 200)!}
                         alt={c.name}
                         className="h-10 w-10 rounded-lg object-cover"
                       />

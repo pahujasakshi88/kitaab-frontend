@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Search, Star } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { useAdminBooks, useSetFeatured } from "@/hooks/useAdminBooks";
 
 export default function AdminFeaturedPage() {
@@ -23,8 +24,7 @@ export default function AdminFeaturedPage() {
     );
   }, [books, q, onlyFeatured]);
 
-  const img = (i?: string) =>
-    i ? (i.startsWith("http") ? i : `${API}${i}`) : null;
+  const img = (i?: string) => imageUrl(i, 200);
   return (
     <div>
       <h1 className="text-2xl font-semibold">Featured Books</h1>
@@ -90,9 +90,9 @@ export default function AdminFeaturedPage() {
                   <td className="px-4 py-3">
                     <div className="h-14 w-10 overflow-hidden rounded bg-[color:var(--c-f3eadc)]">
                       {img(b.image) && (
-                        <img
+                        <SmartImg
                           src={img(b.image)!}
-                          alt=""
+                          alt={b.title}
                           className="h-full w-full object-cover"
                         />
                       )}

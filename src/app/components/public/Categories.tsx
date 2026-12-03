@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { usePublicCategories } from "@/hooks/useGuest";
 
 interface Category {
@@ -71,8 +72,8 @@ export default function Categories() {
               >
                 <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-[color:var(--c-f3eadc)] text-[color:var(--c-c66a45)] transition group-hover:bg-[#c66a45] group-hover:text-white">
                   {category.image ? (
-                    <img
-                      src={`${category.image.startsWith("http") ? "" : API}${category.image}`}
+                    <SmartImg
+                      src={imageUrl(category.image, 200)!}
                       alt={category.name}
                       className="h-full w-full object-cover"
                     />

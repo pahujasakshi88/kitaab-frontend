@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, Check, CheckCircle2 } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { useMyOrder, useCancelOrder } from "@/hooks/useOrders";
 import { STATUS_STYLE, formatDate } from "@/lib/orderStatus";
 
@@ -16,8 +17,7 @@ function Content() {
   const { data: order, isLoading, isError } = useMyOrder(id);
   const cancel = useCancelOrder();
 
-  const img = (i?: string) =>
-    i ? (i.startsWith("http") ? i : `${API}${i}`) : null;
+  const img = (i?: string) => imageUrl(i, 200);
 
   if (isLoading) return <p className="p-10 text-center">Loading...</p>;
   if (isError || !order)
@@ -134,9 +134,9 @@ const canCancel =
               <li key={it.book} className="flex items-center gap-4">
                 <div className="h-20 w-14 shrink-0 overflow-hidden rounded bg-[color:var(--c-f3eadc)]">
                   {img(it.image) && (
-                    <img
+                    <SmartImg
                       src={img(it.image)!}
-                      alt=""
+                      alt={it.title}
                       className="h-full w-full object-cover"
                     />
                   )}

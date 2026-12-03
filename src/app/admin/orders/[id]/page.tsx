@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { useAdminOrder, useUpdateOrderStatus } from "@/hooks/useAdminOrders";
 import { STATUS_STYLE, formatDate } from "@/lib/orderStatus";
 
@@ -21,8 +22,7 @@ export default function AdminOrderDetailsPage() {
   const { data: order, isLoading, isError } = useAdminOrder(id);
   const update = useUpdateOrderStatus();
 
-  const img = (i?: string) =>
-    i ? (i.startsWith("http") ? i : `${API}${i}`) : null;
+  const img = (i?: string) => imageUrl(i, 200);
 
   if (isLoading) return <p>Loading...</p>;
   if (isError || !order)
@@ -107,9 +107,9 @@ export default function AdminOrderDetailsPage() {
                 <li key={it.book} className="flex items-center gap-4">
                   <div className="h-16 w-12 shrink-0 overflow-hidden rounded bg-[color:var(--c-f3eadc)]">
                     {img(it.image) && (
-                      <img
+                      <SmartImg
                         src={img(it.image)!}
-                        alt=""
+                        alt={it.title}
                         className="h-full w-full object-cover"
                       />
                     )}

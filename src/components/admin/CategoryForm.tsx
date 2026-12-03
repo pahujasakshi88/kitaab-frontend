@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { UploadCloud } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { useSaveCategory, errMsg } from "@/hooks/useAdminCategories";
 
 export interface CategoryData {
@@ -42,7 +43,7 @@ const [slugTouched, setSlugTouched] = useState(Boolean(category));
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState(
     category?.image
-      ? `${category.image.startsWith("http") ? "" : API}${category.image}`
+      ? imageUrl(category.image)!
       : "",
   );
   const [error, setError] = useState("");
@@ -133,7 +134,7 @@ const [slugTouched, setSlugTouched] = useState(Boolean(category));
         <label className="text-sm font-medium">Image</label>
         <label className="flex aspect-[16/9] max-h-72 w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[color:var(--c-20201d)]/20 bg-[color:var(--c-white)] text-center text-sm text-[color:var(--c-20201d)]/60 hover:border-[color:var(--c-a8552a)]">
           {preview ? (
-            <img
+            <SmartImg
               src={preview}
               alt="preview"
               className="h-full w-full bg-black/5 object-contain"

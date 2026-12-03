@@ -10,7 +10,8 @@ import {
   TrendingUp,
   TrendingDown,
 } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { useAuth } from "@/context/AuthContext";
 import { useAdminStats } from "@/hooks/useAdminStats";
 import { STATUS_STYLE, formatDate } from "@/lib/orderStatus";
@@ -67,9 +68,8 @@ function StatCard({
 
 function Cover({ image, title }: { image?: string; title: string }) {
   return image ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`${image.startsWith("http") ? "" : API}${image}`}
+    <SmartImg
+      src={imageUrl(image, 200)!}
       alt={title}
       className="h-12 w-9 shrink-0 rounded object-cover"
     />

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { useAuth } from "@/context/AuthContext";
 import { usePublicBooks } from "@/hooks/useGuest";
 import { useFeaturedBooks } from "@/hooks/useGuest";
@@ -22,8 +23,7 @@ const greeting = () => {
   return "Good Evening";
 };
 
-const imgUrl = (img?: string) =>
-  img ? (img.startsWith("http") ? img : `${API}${img}`) : null;
+const imgUrl = (img?: string) => imageUrl(img, 500);
 
 function BookCard({ book }: { book: Book }) {
   const src = imgUrl(book.image);
@@ -34,7 +34,7 @@ function BookCard({ book }: { book: Book }) {
     >
       <div className="aspect-[3/4] overflow-hidden bg-[color:var(--c-f3eadc)]">
         {src && (
-          <img
+          <SmartImg
             src={src}
             alt={book.title}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

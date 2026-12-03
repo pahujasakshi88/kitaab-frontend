@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BookMarked, Trash2 } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import {
   useReading,
   useRemoveFromReading,
@@ -38,8 +39,7 @@ const EMPTY: Record<Status, string> = {
   want: "Your Want to Read list is empty.",
 };
 
-const img = (i?: string) =>
-  i ? (i.startsWith("http") ? i : `${API}${i}`) : null;
+const img = (i?: string) => imageUrl(i, 200);
 
 function Row({ entry }: { entry: Entry }) {
   const update = useUpdateReading();
@@ -85,8 +85,7 @@ function Row({ entry }: { entry: Entry }) {
           className="h-20 w-14 shrink-0 overflow-hidden rounded-md bg-[color:var(--c-f3eadc)]"
         >
           {cover && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <SmartImg
               src={cover}
               alt={book.title}
               className="h-full w-full object-cover"

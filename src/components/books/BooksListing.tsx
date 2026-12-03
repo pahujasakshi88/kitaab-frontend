@@ -4,7 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Heart, Search } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { discountPercent } from "@/lib/discount";
 import Stars from "@/components/Stars";
 import { useAuth } from "@/context/AuthContext";
@@ -224,12 +225,8 @@ function Content({ detailsBase }: { detailsBase: string }) {
                 <Link href={`${detailsBase}/${book._id}`} className="block">
                   <div className="relative aspect-[3/4] overflow-hidden bg-[color:var(--c-f3eadc)]">
                     {book.image && (
-                      <img
-                        src={
-                          book.image.startsWith("http")
-                            ? book.image
-                            : `${API}${book.image}`
-                        }
+                      <SmartImg
+                        src={imageUrl(book.image, 500)!}
                         alt={book.title}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />

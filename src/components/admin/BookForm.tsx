@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UploadCloud } from "lucide-react";
-import { api, API } from "@/lib/api";
+import { api } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 
 export const ENDPOINTS = {
   books: "/api/books",
@@ -60,7 +62,7 @@ export default function BookForm({ book }: { book?: BookData }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState(
     book?.image
-      ? `${book.image.startsWith("http") ? "" : API}${book.image}`
+      ? imageUrl(book.image)!
       : "",
   );
   const [error, setError] = useState("");
@@ -134,7 +136,7 @@ export default function BookForm({ book }: { book?: BookData }) {
           <label className="mb-1 block text-sm font-medium">Book Image *</label>
           <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[color:var(--c-20201d)]/20 bg-[color:var(--c-white)] text-center text-sm text-[color:var(--c-20201d)]/60 hover:border-[color:var(--c-a8552a)]">
             {preview ? (
-              <img
+              <SmartImg
                 src={preview}
                 alt="preview"
                 className="h-full w-full object-cover"

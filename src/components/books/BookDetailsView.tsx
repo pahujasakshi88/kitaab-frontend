@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Heart, Minus, Plus, ShoppingCart, Zap } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { discountPercent } from "@/lib/discount";
 import Stars from "@/components/Stars";
 import ReviewsSection from "@/components/books/ReviewsSection";
@@ -67,11 +68,7 @@ const [qty, setQty] = useState(1);
     typeof book.category === "object" ? book.category?.name : book.category;
   const outOfStock = book.stock === 0;
   const off = discountPercent(book.price, book.originalPrice);
-  const imageSrc = book.image
-    ? book.image.startsWith("http")
-      ? book.image
-      : `${API}${book.image}`
-    : null;
+  const imageSrc = imageUrl(book.image, 800);
 
   const details = [
     { label: "Author", value: book.author },
@@ -102,7 +99,7 @@ const [qty, setQty] = useState(1);
       <div className="grid gap-8 rounded-3xl bg-[color:var(--c-white)] p-6 md:p-10 lg:grid-cols-[300px_1fr_240px]">
         <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-[color:var(--c-f3eadc)]">
           {imageSrc && (
-            <img
+            <SmartImg
               src={imageSrc}
               alt={book.title}
               className="h-full w-full object-cover"

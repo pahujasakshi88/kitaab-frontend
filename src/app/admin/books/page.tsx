@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Pencil, Trash2, Plus, Search } from "lucide-react";
-import { api, API } from "@/lib/api";
+import { api } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { ENDPOINTS, BookData } from "@/components/admin/BookForm";
 
 export default function AdminBooksPage() {
@@ -115,8 +117,8 @@ export default function AdminBooksPage() {
                   >
                     <td className="px-4 py-3">
                       {b.image ? (
-                        <img
-                          src={`${b.image.startsWith("http") ? "" : API}${b.image}`}
+                        <SmartImg
+                          src={imageUrl(b.image, 200)!}
                           alt={b.title}
                           className="h-14 w-10 rounded object-cover"
                         />

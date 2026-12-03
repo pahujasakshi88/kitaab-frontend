@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Heart, Trash2, ShoppingCart } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import {
   useWishlist,
   useRemoveFromWishlist,
@@ -14,8 +15,7 @@ export default function DashboardWishlistPage() {
   const remove = useRemoveFromWishlist();
   const clear = useClearWishlist();
 
-  const imageUrl = (img?: string) =>
-    img ? (img.startsWith("http") ? img : `${API}${img}`) : null;
+  const imageUrlFor = (img?: string) => imageUrl(img, 200);
 
   const handleClear = () => {
     if (!confirm("Remove all books from your wishlist?")) return;
@@ -74,7 +74,7 @@ export default function DashboardWishlistPage() {
         <div className="mt-8 space-y-4">
           {items.map((item: any) => {
             const book = item.book;
-            const img = imageUrl(book.image);
+            const img = imageUrlFor(book.image);
 
             return (
               <div
@@ -87,7 +87,7 @@ export default function DashboardWishlistPage() {
                 >
                   <div className="h-24 w-[72px] overflow-hidden rounded-lg bg-[color:var(--c-f3eadc)]">
                     {img && (
-                      <img
+                      <SmartImg
                         src={img}
                         alt={book.title}
                         className="h-full w-full object-cover"

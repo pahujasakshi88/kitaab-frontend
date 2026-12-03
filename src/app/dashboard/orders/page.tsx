@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Package } from "lucide-react";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 import { useMyOrders } from "@/hooks/useOrders";
 import { STATUS_STYLE, formatDate } from "@/lib/orderStatus";
 
@@ -24,8 +25,7 @@ export default function MyOrdersPage() {
     isError,
   } = useMyOrders(tab || undefined);
 
-  const img = (i?: string) =>
-    i ? (i.startsWith("http") ? i : `${API}${i}`) : null;
+  const img = (i?: string) => imageUrl(i, 200);
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -90,9 +90,9 @@ export default function MyOrdersPage() {
                     className="h-16 w-12 overflow-hidden rounded border-2 border-white bg-[color:var(--c-f3eadc)]"
                   >
                     {img(it.image) && (
-                      <img
+                      <SmartImg
                         src={img(it.image)!}
-                        alt=""
+                        alt={it.title}
                         className="h-full w-full object-cover"
                       />
                     )}

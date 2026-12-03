@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 //import { usePublicBooks } from "@/hooks/useGuest";
 import { useFeaturedBooks } from "@/hooks/useGuest";
-import { API } from "@/lib/api";
+import { imageUrl } from "@/lib/image";
+import SmartImg from "@/components/SmartImg";
 interface Book {
   _id: string;
   title: string;
@@ -19,11 +20,7 @@ interface Book {
 
 export default function TrendingBooks() {
   const { data: books = [], isLoading: loading } = useFeaturedBooks();
-  const getImageUrl = (imagePath?: string) => {
-    if (!imagePath) return null;
-    if (imagePath.startsWith("http")) return imagePath;
-return `${API}${imagePath}`;
-  };
+  const getImageUrl = (imagePath?: string) => imageUrl(imagePath, 500);
 
   const getCategoryName = (category: Book["category"]) =>
     typeof category === "object" && category !== null
@@ -73,7 +70,7 @@ return `${API}${imagePath}`;
               >
                 <div className="relative h-[400px] w-full overflow-hidden">
                   {book.image ? (
-                    <img
+                    <SmartImg
                       src={getImageUrl(book.image)!}
                       alt={book.title}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

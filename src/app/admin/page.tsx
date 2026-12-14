@@ -18,8 +18,8 @@ import { STATUS_STYLE, formatDate } from "@/lib/orderStatus";
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
-const card = "rounded-2xl border border-[color:var(--c-e5ded3)] bg-[color:var(--c-white)] p-5";
-
+const card =
+  "rounded-2xl border border-[color:var(--dash-line)] bg-[color:var(--dash-card)] p-5 shadow-sm";
 /* ---------- Small pieces ---------- */
 
 function Trend({ value }: { value: number }) {
@@ -50,20 +50,25 @@ function StatCard({
   icon: ReactNode;
   tint: string;
 }) {
-  return (
-    <div className={`${card} flex items-start gap-4`}>
+    return (
       <div
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tint}`}
+        className={`${card} relative flex items-center gap-4 overflow-hidden`}
       >
-        {icon}
+        <div
+          className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${tint}`}
+        >
+          {icon}
+        </div>
+        <div className="relative z-10">
+          <p className="font-serif text-base">{label}</p>
+          <p className="font-serif text-3xl font-bold">{value}</p>
+          <Trend value={trend} />
+        </div>
+        <div className="absolute bottom-2 right-3 opacity-10 [&>svg]:h-16 [&>svg]:w-16">
+          {icon}
+        </div>
       </div>
-      <div>
-        <p className="text-sm text-[color:var(--c-77716a)]">{label}</p>
-        <p className="text-2xl font-semibold">{value}</p>
-        <Trend value={trend} />
-      </div>
-    </div>
-  );
+    );
 }
 
 function Cover({ image, title }: { image?: string; title: string }) {
@@ -89,10 +94,13 @@ function SectionHeader({
 }) {
   return (
     <div className="mb-4 flex items-center justify-between">
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="font-serif text-lg font-semibold">{title}</h2>
       {children}
       {href && (
-        <Link href={href} className="text-xs font-medium text-[color:var(--c-a8552a)]">
+        <Link
+          href={href}
+          className="text-xs font-medium text-[color:var(--c-a8552a)]"
+        >
           View All
         </Link>
       )}
@@ -124,8 +132,14 @@ function SalesChart({
     (data.length === 1 ? innerW / 2 : (i / (data.length - 1)) * innerW);
   const y = (v: number) => pad.top + innerH - (v / max) * innerH;
 
-  const line = data.map((d, i) => `${x(i)},${y(d.sales)}`).join(" ");
-  const area = `${x(0)},${y(0)} ${line} ${x(data.length - 1)},${y(0)}`;
+   const line = data
+     .map((d, i) => {
+       if (i === 0) return `M ${x(0)},${y(d.sales)}`;
+       const mid = (x(i - 1) + x(i)) / 2;
+       return `C ${mid},${y(data[i - 1].sales)} ${mid},${y(d.sales)} ${x(i)},${y(d.sales)}`;
+     })
+     .join(" ");
+   const area = `${line} L ${x(data.length - 1)},${y(0)} L ${x(0)},${y(0)} Z`;
 
   const label = (iso: string) => {
     const [, m, d] = iso.split("-");
@@ -214,7 +228,8 @@ export default function AdminDashboardPage() {
   const [days, setDays] = useState<7 | 30>(7);
   const { data, isLoading, error } = useAdminStats(days);
 
-  if (isLoading) return <p className="text-[color:var(--c-77716a)]">Loading dashboard...</p>;
+  if (isLoading)
+    return <p className="text-[color:var(--c-77716a)]">Loading dashboard...</p>;
   if (error || !data)
     return (
       <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
@@ -227,11 +242,10 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">
-          Welcome back, {user?.name || "Admin"} 👋
-        </h1>
-        <p className="text-sm text-[color:var(--c-77716a)]">
-          Here&apos;s what&apos;s happening with your store today.
+        <h1 className="font-serif text-3xl font-bold">Dashboard</h1>
+        <p className="font-serif italic text-[color:var(--c-77716a)]">
+          Welcome back, {user?.name || "Admin"} — here&apos;s your store
+          overview for today
         </p>
       </div>
 
@@ -241,35 +255,35 @@ export default function AdminDashboardPage() {
           label="Total Users"
           value={data.users.toLocaleString("en-IN")}
           trend={data.trends.users}
-          tint="bg-green-100 text-green-700"
+          tint="bg-[color:var(--c-f1e3d3)] text-[color:var(--c-8a4a2b)]"
           icon={<Users size={22} />}
         />
         <StatCard
           label="Total Books"
           value={data.books.toLocaleString("en-IN")}
           trend={data.trends.books}
-          tint="bg-blue-100 text-blue-700"
+          tint="bg-[color:var(--c-f1e3d3)] text-[color:var(--c-8a4a2b)]"
           icon={<BookOpen size={22} />}
         />
         <StatCard
           label="Total Orders"
           value={data.orders.toLocaleString("en-IN")}
           trend={data.trends.orders}
-          tint="bg-orange-100 text-orange-700"
+          tint="bg-[color:var(--c-f1e3d3)] text-[color:var(--c-8a4a2b)]"
           icon={<ShoppingCart size={22} />}
         />
         <StatCard
           label="Total Revenue"
           value={inr(data.revenue)}
           trend={data.trends.revenue}
-          tint="bg-purple-100 text-purple-700"
+          tint="bg-[color:var(--c-f1e3d3)] text-[color:var(--c-8a4a2b)]"
           icon={<IndianRupee size={22} />}
         />
       </div>
 
-      {/* Sales + Recent orders */}
+      {/* Sales, Top selling, Low stock, Orders, Users */}
       <div className="grid gap-4 xl:grid-cols-5">
-        <section className={`${card} xl:col-span-3`}>
+        <section className={`${card} xl:col-span-3 xl:row-span-2`}>
           <SectionHeader title="Sales Overview">
             <select
               value={days}
@@ -288,9 +302,68 @@ export default function AdminDashboardPage() {
         </section>
 
         <section className={`${card} xl:col-span-2`}>
+          <SectionHeader title="Top Selling Books" href="/admin/books" />
+          {data.topSelling.length === 0 ? (
+            <p className="text-sm text-[color:var(--c-77716a)]">
+              No sales yet.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {data.topSelling.map((b) => (
+                <li key={b._id} className="flex items-center gap-3">
+                  <Cover image={b.image} title={b.title} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{b.title}</p>
+                    <p className="truncate text-xs text-[color:var(--c-77716a)]">
+                      {b.author}
+                    </p>
+                  </div>
+                  <span className="text-xs text-[color:var(--c-a8552a)]">
+                    {b.sold} sold
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className={`${card} xl:col-span-2`}>
+          <SectionHeader title="Low Stock Books" href="/admin/books" />
+          {data.lowStock.length === 0 ? (
+            <p className="text-sm text-[color:var(--c-77716a)]">
+              Sab books ka stock theek hai.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {data.lowStock.map((b) => (
+                <li key={b._id} className="flex items-center gap-3">
+                  <Cover image={b.image} title={b.title} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{b.title}</p>
+                    <p
+                      className={`text-xs ${b.stock === 0 ? "text-red-600" : "text-orange-600"}`}
+                    >
+                      {b.stock === 0 ? "Out of stock" : `Stock: ${b.stock}`}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/admin/books/${b._id}/edit`}
+                    className="text-xs font-medium text-[color:var(--c-a8552a)]"
+                  >
+                    Restock
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className={`${card} xl:col-span-5`}>
           <SectionHeader title="Recent Orders" href="/admin/orders" />
           {data.recentOrders.length === 0 ? (
-            <p className="text-sm text-[color:var(--c-77716a)]">No orders yet.</p>
+            <p className="text-sm text-[color:var(--c-77716a)]">
+              No orders yet.
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -300,6 +373,7 @@ export default function AdminDashboardPage() {
                     <th className="pb-2 font-medium">Customer</th>
                     <th className="pb-2 font-medium">Amount</th>
                     <th className="pb-2 font-medium">Status</th>
+                    <th className="pb-2 font-medium">Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[color:var(--c-e5ded3)]">
@@ -326,6 +400,7 @@ export default function AdminDashboardPage() {
                             {st?.label || o.status}
                           </span>
                         </td>
+                        <td className="py-2.5">{formatDate(o.createdAt)}</td>
                       </tr>
                     );
                   })}
@@ -334,74 +409,18 @@ export default function AdminDashboardPage() {
             </div>
           )}
         </section>
-      </div>
 
-      {/* Top selling / Low stock / Recent users */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <section className={card}>
-          <SectionHeader title="Top Selling Books" href="/admin/books" />
-          {data.topSelling.length === 0 ? (
-            <p className="text-sm text-[color:var(--c-77716a)]">No sales yet.</p>
-          ) : (
-            <ul className="space-y-3">
-              {data.topSelling.map((b) => (
-                <li key={b._id} className="flex items-center gap-3">
-                  <Cover image={b.image} title={b.title} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{b.title}</p>
-                    <p className="truncate text-xs text-[color:var(--c-77716a)]">
-                      {b.author}
-                    </p>
-                  </div>
-                  <span className="text-xs text-[color:var(--c-77716a)]">{b.sold} sold</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className={card}>
-          <SectionHeader title="Low Stock Books" href="/admin/books" />
-          {data.lowStock.length === 0 ? (
-            <p className="text-sm text-[color:var(--c-77716a)]">
-              Sab books ka stock theek hai.
-            </p>
-          ) : (
-            <ul className="space-y-3">
-              {data.lowStock.map((b) => (
-                <li key={b._id} className="flex items-center gap-3">
-                  <Cover image={b.image} title={b.title} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{b.title}</p>
-                    <p
-                      className={`text-xs ${
-                        b.stock === 0 ? "text-red-600" : "text-orange-600"
-                      }`}
-                    >
-                      {b.stock === 0 ? "Out of stock" : `Stock: ${b.stock}`}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/admin/books/${b._id}/edit`}
-                    className="text-xs font-medium text-[color:var(--c-a8552a)]"
-                  >
-                    Restock
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className={card}>
+        <section className={`${card} xl:col-span-5`}>
           <SectionHeader title="Recent Users" href="/admin/users" />
           {data.recentUsers.length === 0 ? (
-            <p className="text-sm text-[color:var(--c-77716a)]">No users yet.</p>
+            <p className="text-sm text-[color:var(--c-77716a)]">
+              No users yet.
+            </p>
           ) : (
             <ul className="space-y-3">
               {data.recentUsers.map((u) => (
                 <li key={u._id} className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0f1c2e] text-sm font-semibold text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#6b3a1e] text-sm font-semibold text-white">
                     {u.name?.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -411,7 +430,9 @@ export default function AdminDashboardPage() {
                     >
                       {u.name}
                     </Link>
-                    <p className="truncate text-xs text-[color:var(--c-77716a)]">{u.email}</p>
+                    <p className="truncate text-xs text-[color:var(--c-77716a)]">
+                      {u.email}
+                    </p>
                   </div>
                   <div className="text-right">
                     <p className="text-[11px] text-[color:var(--c-77716a)]">

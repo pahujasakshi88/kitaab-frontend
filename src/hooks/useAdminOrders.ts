@@ -36,3 +36,24 @@ export const useUpdateOrderStatus = () => {
     },
   });
 };
+export const useDeliveryBoys = () =>
+  useQuery({
+    queryKey: ["delivery-boys"],
+    queryFn: adminService.getDeliveryBoys,
+  });
+
+export const useCreateDeliveryBoy = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminService.createDeliveryBoy,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["delivery-boys"] }),
+  });
+};
+
+export const useAssignDeliveryBoy = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminService.assignDeliveryBoy,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orders"] }),
+  });
+};

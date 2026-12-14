@@ -71,7 +71,35 @@ export const adminService = {
     });
     return data.order;
   },
-
+  // Delivery boys
+  getDeliveryBoys: async () => {
+    const { data } = await http.get("/api/admin/delivery-boys");
+    return data.deliveryBoys as {
+      _id: string;
+      name: string;
+      email: string;
+      phone?: string;
+      status: "active" | "inactive";
+    }[];
+  },
+  createDeliveryBoy: async (body: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => {
+    const { data } = await http.post("/api/admin/delivery-boys", body);
+    return data.deliveryBoy;
+  },
+  assignDeliveryBoy: async (v: {
+    id: string;
+    deliveryBoyId: string | null;
+  }) => {
+    const { data } = await http.patch(`/api/orders/admin/${v.id}/assign`, {
+      deliveryBoyId: v.deliveryBoyId,
+    });
+    return data.order;
+  },
   // Users
   getUser: async (id: string) => {
     const { data } = await http.get(`/api/admin/users/${id}`);

@@ -26,8 +26,8 @@ export default function RegisterPage() {
 
     setBusy(true);
     try {
-      await register(name, email, password);
-      router.push("/");
+            await register(name, email, password);
+            router.push("/dashboard");
     } catch (err: any) {
       setError(err.message);
     } finally {

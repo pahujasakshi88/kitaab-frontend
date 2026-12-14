@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { useFeaturedBooks } from "@/hooks/useGuest";
 import { imageUrl } from "@/lib/image";
 import SmartImg from "@/components/SmartImg";
+import EmptyState from "./EmptyState";
 interface Book {
   _id: string;
   title: string;
@@ -61,50 +62,13 @@ export default function TrendingBooks() {
           </div>
         )}
 
-        {!loading && books.length > 0 && (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {books.slice(0, 8).map((book: Book) => (
-              <div
-                key={book._id}
-                className="group overflow-hidden rounded-3xl border border-[color:var(--c-e5ded3)] bg-[color:var(--c-f7f3ec)] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-              >
-                <div className="relative h-[400px] w-full overflow-hidden">
-                  {book.image ? (
-                    <SmartImg
-                      src={getImageUrl(book.image)!}
-                      alt={book.title}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-[color:var(--c-white)] p-6 text-center">
-                      <p className="font-serif text-xl font-semibold text-[color:var(--c-20201d)]">
-                        {book.title}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="min-h-[160px] p-6">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[color:var(--c-c66a45)]">
-                    {getCategoryName(book.category)}
-                  </p>
-
-                  <h3 className="mt-2 line-clamp-2 font-serif text-2xl font-semibold text-[color:var(--c-20201d)]">
-                    {book.title}
-                  </h3>
-
-                  <p className="mt-2 text-sm text-[color:var(--c-77716a)]">
-                    {book.author}
-                  </p>
-
-                  <p className="mt-3 text-sm font-semibold text-[color:var(--c-20201d)]">
-                    ₹{book.price}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <EmptyState
+          image="/images/book-stack.png"
+          width={499}
+          height={404}
+          title="No books yet"
+          text="Featured books will appear here as soon as they are added."
+        />
 
         {!loading && books.length === 0 && (
           <div className="mt-12 rounded-3xl bg-[color:var(--c-f7f3ec)] px-6 py-12 text-center">

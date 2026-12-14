@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, type ImgHTMLAttributes } from "react";
-
+import { useState, type ImgHTMLAttributes, type ReactNode } from "react";
 /**
  * Normal <img> jaisa hi, lekin:
  * - lazy loading + async decoding by default
@@ -13,8 +12,9 @@ export default function SmartImg({
   alt = "",
   className,
   onError,
+  fallback,
   ...rest
-}: ImgHTMLAttributes<HTMLImageElement>) {
+}: ImgHTMLAttributes<HTMLImageElement> & { fallback?: ReactNode }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const failed = !src || failedSrc === src;
 

@@ -21,8 +21,14 @@ export default function LoginPage() {
 
     try {
       const user = await login(email, password);
-      // Admin ko admin panel, baaki users ko home
-      router.push(user.role === "admin" ? "/admin" : "/");
+      // Admin ko admin panel, delivery boy ko delivery, baaki users ko dashboard
+      router.push(
+        user.role === "admin"
+          ? "/admin"
+          : user.role === "deliveryBoy"
+            ? "/delivery"
+            : "/dashboard",
+      );
     } catch (err: any) {
       setError(err.message);
     } finally {

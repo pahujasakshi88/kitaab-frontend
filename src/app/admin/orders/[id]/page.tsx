@@ -5,7 +5,12 @@ import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { imageUrl } from "@/lib/image";
 import SmartImg from "@/components/SmartImg";
-import { useAdminOrder, useUpdateOrderStatus } from "@/hooks/useAdminOrders";
+import {
+  useAdminOrder,
+  useUpdateOrderStatus,
+  useDeliveryBoys,
+  useAssignDeliveryBoy,
+} from "@/hooks/useAdminOrders";
 import { STATUS_STYLE, formatDate } from "@/lib/orderStatus";
 
 // backend ke NEXT map jaisa
@@ -22,6 +27,9 @@ export default function AdminOrderDetailsPage() {
   const { data: order, isLoading, isError } = useAdminOrder(id);
   const update = useUpdateOrderStatus();
 
+    const { data: boys = [] } = useDeliveryBoys();
+    const assign = useAssignDeliveryBoy();
+
   const img = (i?: string) => imageUrl(i, 200);
 
   if (isLoading) return <p>Loading...</p>;
@@ -30,6 +38,10 @@ export default function AdminOrderDetailsPage() {
 
   const st = STATUS_STYLE[order.status];
   const options = NEXT[order.status] || [];
+
+    const canAssign = ["placed", "confirmed", "shipped"].includes(order.status);
+    const canRemoveBoy = ["placed", "confirmed"].includes(order.status);
+    const activeBoys = boys.filter((b) => b.status === "active");
 
   const change = (status: string) => {
     if (
@@ -76,7 +88,9 @@ export default function AdminOrderDetailsPage() {
               <button
                 key={s}
                 onClick={() => change(s)}
-                disabled={update.isPending}
+                disabled={
+                  update.isPending || (s === "shipped" && !order.deliveryBoy)
+                }
                 className={`rounded-lg px-5 py-2 text-sm font-medium disabled:opacity-50 ${
                   s === "cancelled"
                     ? "border border-red-300 text-red-600 hover:bg-red-50"
@@ -89,6 +103,11 @@ export default function AdminOrderDetailsPage() {
               </button>
             ))}
           </div>
+        )}
+        {order.status === "confirmed" && !order.deliveryBoy && (
+          <p className="mt-3 text-sm text-[#a8552a]">
+            Assign a delivery boy (right side) to ship this order.
+          </p>
         )}
         {update.isError && (
           <p className="mt-3 text-sm text-red-600">
@@ -116,7 +135,9 @@ export default function AdminOrderDetailsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{it.title}</p>
-                    <p className="text-xs text-[color:var(--c-20201d)]/60">{it.author}</p>
+                    <p className="text-xs text-[color:var(--c-20201d)]/60">
+                      {it.author}
+                    </p>
                     <p className="text-xs text-[color:var(--c-20201d)]/60">
                       Qty {it.quantity} × ₹{it.price}
                     </p>
@@ -127,11 +148,15 @@ export default function AdminOrderDetailsPage() {
             </ul>
             <div className="mt-4 space-y-1 border-t border-[color:var(--c-20201d)]/10 pt-4 text-sm">
               <div className="flex justify-between">
-                <span className="text-[color:var(--c-20201d)]/60">Subtotal</span>
+                <span className="text-[color:var(--c-20201d)]/60">
+                  Subtotal
+                </span>
                 <span>₹{order.subtotal}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[color:var(--c-20201d)]/60">Delivery</span>
+                <span className="text-[color:var(--c-20201d)]/60">
+                  Delivery
+                </span>
                 <span>
                   {order.deliveryFee ? `₹${order.deliveryFee}` : "Free"}
                 </span>
@@ -172,9 +197,70 @@ export default function AdminOrderDetailsPage() {
 
         <div className="space-y-6">
           <section className="rounded-xl bg-[color:var(--c-white)] p-5 text-sm shadow-sm">
+            <h2 className="mb-3 font-semibold">Delivery Boy</h2>
+
+            {order.deliveryBoy && (
+              <p className="mb-3">
+                <span className="font-medium">{order.deliveryBoy.name}</span>
+                {order.deliveryBoy.phone && (
+                  <span className="text-[color:var(--c-20201d)]/60">
+                    {" "}
+                    · {order.deliveryBoy.phone}
+                  </span>
+                )}
+              </p>
+            )}
+
+            {canAssign ? (
+              activeBoys.length === 0 ? (
+                <p className="text-[color:var(--c-20201d)]/60">
+                  No delivery boys yet.{" "}
+                  <Link
+                    href="/admin/delivery-boys"
+                    className="text-[#a8552a] underline"
+                  >
+                    Add one
+                  </Link>
+                </p>
+              ) : (
+                <select
+                  value={order.deliveryBoy?._id || ""}
+                  disabled={assign.isPending}
+                  onChange={(e) =>
+                    assign.mutate({
+                      id: order._id,
+                      deliveryBoyId: e.target.value || null,
+                    })
+                  }
+                  className="w-full rounded-lg border border-[color:var(--c-20201d)]/15 bg-[color:var(--c-white)] px-3 py-2 text-sm outline-none focus:border-[color:var(--c-a8552a)] disabled:opacity-50"
+                >
+                  {canRemoveBoy && <option value="">Not assigned</option>}
+                  {activeBoys.map((b) => (
+                    <option key={b._id} value={b._id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              )
+            ) : (
+              !order.deliveryBoy && (
+                <p className="text-[color:var(--c-20201d)]/60">Not assigned</p>
+              )
+            )}
+
+            {assign.isError && (
+              <p className="mt-2 text-red-600">
+                {(assign.error as any)?.response?.data?.message ||
+                  "Could not assign"}
+              </p>
+            )}
+          </section>
+          <section className="rounded-xl bg-[color:var(--c-white)] p-5 text-sm shadow-sm">
             <h2 className="mb-3 font-semibold">Customer</h2>
             <p className="font-medium">{order.user?.name || "Deleted user"}</p>
-            <p className="text-[color:var(--c-20201d)]/60">{order.user?.email}</p>
+            <p className="text-[color:var(--c-20201d)]/60">
+              {order.user?.email}
+            </p>
           </section>
 
           <section className="rounded-xl bg-[color:var(--c-white)] p-5 text-sm shadow-sm">
@@ -186,7 +272,9 @@ export default function AdminOrderDetailsPage() {
               {order.address.city}, {order.address.state} -{" "}
               {order.address.pincode}
             </p>
-            <p className="text-[color:var(--c-20201d)]/60">+91 {order.address.phone}</p>
+            <p className="text-[color:var(--c-20201d)]/60">
+              +91 {order.address.phone}
+            </p>
           </section>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { BookOpen } from "lucide-react";
 import { imageUrl } from "@/lib/image";
 import SmartImg from "@/components/SmartImg";
 import { usePublicCategories } from "@/hooks/useGuest";
-
+import EmptyState from "./EmptyState";
 interface Category {
   _id: string;
   name: string;
@@ -58,7 +58,13 @@ export default function Categories() {
         )}
 
         {!loading && !error && categories.length === 0 && (
-          <p className="mt-12 text-center text-[color:var(--c-77716a)]">No categories yet.</p>
+          <EmptyState
+            image="/images/open-book.png"
+            width={515}
+            height={330}
+            title="No categories yet"
+            text="Book categories will show up here as soon as they are added."
+          />
         )}
 
         {/* Categories */}
@@ -76,6 +82,7 @@ export default function Categories() {
                       src={imageUrl(category.image, 200)!}
                       alt={category.name}
                       className="h-full w-full object-cover"
+                      fallback={<BookOpen size={23} strokeWidth={1.8} />}
                     />
                   ) : (
                     <BookOpen size={23} strokeWidth={1.8} />

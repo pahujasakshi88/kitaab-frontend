@@ -189,9 +189,9 @@ function SalesChart({
         </g>
       ))}
 
-      <polygon points={area} fill="url(#salesFill)" />
-      <polyline
-        points={line}
+      <path d={area} fill="url(#salesFill)" />
+      <path
+        d={line}
         fill="none"
         stroke="#a8552a"
         strokeWidth="2.5"
